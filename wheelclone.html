@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wheel of Names Clone</title>
+  <style>
+    body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f0f0; }
+    #wheelCanvas { background: #fff; border-radius: 50%; box-shadow: 0 0 10px rgba(0,0,0,0.3); }
+    .controls { margin-top: 20px; }
+    textarea { width: 300px; height: 120px; }
+    button { padding: 10px 20px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Wheel of Names Clone</h1>
+  <canvas id="wheelCanvas" width="400" height="400"></canvas>
+  <div class="controls">
+    <textarea id="itemsInput" placeholder="Nhập các mục, mỗi dòng 1 mục"></textarea><br>
+    <button onclick="updateWheel()">Cập nhật</button>
+    <button onclick="spinWheel()">Quay</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    let items = ["A", "B", "C", "D"]; // default
+    let angle = 0;
+
+    function drawWheel() {
+      const total = items.length;
+      const arc = (2 * Math.PI) / total;
+      for (let i = 0; i < total; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = `hsl(${(i * 360) / total}, 70%, 60%)`;
+        ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 200, arc * i + angle, arc * (i + 1) + angle);
+        ctx.lineTo(200, 200);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(200, 200);
+        ctx.rotate(arc * i + arc / 2 + angle);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "black";
+        ctx.font = "18px Arial";
+        ctx.fillText(items[i], 180, 10);
+        ctx.restore();
+      }
+    }
+
+    function updateWheel() {
+      const input = document.getElementById('itemsInput').value.trim();
+      items = input.split(/\n+/).filter(a => a);
+      angle = 0;
+      drawWheel();
+    }
+
+    function spinWheel() {
+      let speed = Math.random() * 0.3 + 0.25;
+      const slow = 0.995;
+
+      const animate = () => {
+        speed *= slow;
+        angle += speed;
+        drawWheel();
+        if (speed > 0.002) requestAnimationFrame(animate);
+      };
+      animate();
+    }
+
+    drawWheel();
+  </script>
+</body>
+</html>
